@@ -1,52 +1,130 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+  <title>Magazine AR Experience</title>
+
+  <!-- A-Frame -->
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+
+  <!-- MindAR -->
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
+  <!-- Full screen camera styling -->
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      position: fixed;
+      background: black;
+    }
+
+    a-scene {
+      position: fixed !important;
+      top: 0;
+      left: 0;
+      width: 100vw !important;
+      height: 100vh !important;
+      overflow: hidden;
+    }
+
+    .mindar-ui-overlay,
+    .mindar-ui-scanning {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .a-canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+  </style>
 </head>
 
 <body>
+
   <a-scene
-    mindar-image="imageTargetSrc: ./targets.mind;"
+    mindar-image="
+      imageTargetSrc: ./targets.mind;
+      autoStart: true;
+      uiScanning: true;
+      uiLoading: true;
+    "
     embedded
     color-space="sRGB"
     renderer="colorManagement: true, physicallyCorrectLights: true"
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false">
 
+    <!-- Load animation -->
     <a-assets>
       <video
         id="animation"
         src="./animation.mp4"
-        autoplay
+        preload="auto"
         loop
         muted
         playsinline
+        webkit-playsinline
         crossorigin="anonymous">
       </video>
     </a-assets>
 
-    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+    <!-- Camera -->
+    <a-camera
+      position="0 0 0"
+      look-controls="enabled: false">
+    </a-camera>
 
+    <!-- Magazine image tracking -->
     <a-entity mindar-image-target="targetIndex: 0">
+
+      <!-- Animation overlay -->
       <a-video
         src="#animation"
         width="1"
         height="0.5625"
         position="0 0 0">
       </a-video>
+
     </a-entity>
 
   </a-scene>
 
+  <!-- Start video when the page is touched -->
   <script>
     const video = document.querySelector("#animation");
 
-    document.addEventListener("click", () => {
-      video.play();
+    document.body.addEventListener("click", function () {
+      video.play().catch(function(error) {
+        console.log("Video playback:", error);
+      });
+    });
+
+    // Play animation when magazine image is recognised
+    const target = document.querySelector(
+      "[mindar-image-target]"
+    );
+
+    target.addEventListener("targetFound", function () {
+      video.play().catch(function(error) {
+        console.log("Video playback:", error);
+      });
+    });
+
+    // Pause animation when magazine image disappears
+    target.addEventListener("targetLost", function () {
+      video.pause();
     });
   </script>
+
 </body>
 </html>
